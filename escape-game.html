@@ -1,0 +1,1123 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>סופר-נובה מרקט 2096 - חדר בריחה שברים</title>
+
+<style>
+  :root{
+    --panel: rgba(14, 28, 58, 0.62);
+    --panel2: rgba(6, 12, 26, 0.58);
+    --line: rgba(120, 200, 255, 0.22);
+    --line2: rgba(120, 200, 255, 0.28);
+    --ok:#36E37A;
+    --bad:#FF5E7A;
+    --warn:#FFCC66;
+    --text:#EAF2FF;
+    --muted:#A9B7D6;
+    --shadow: 0 18px 55px rgba(0,0,0,.45);
+    --r:18px;
+    --r2:26px;
+    --font: system-ui, -apple-system, "Segoe UI", "Heebo", Arial, sans-serif;
+  }
+
+  *{box-sizing:border-box}
+
+  body{
+    margin:0;
+    font-family:var(--font);
+    color:var(--text);
+    min-height:100vh;
+    background-image:
+      linear-gradient(180deg, rgba(7,11,20,.82), rgba(12,22,48,.78)),
+      url("./supermarket.png");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+  }
+
+  .wrap{max-width:1100px;margin:0 auto;padding:22px 16px 44px;}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+
+  .brand{display:flex;align-items:center;gap:10px;}
+  .logo{
+    width:42px;height:42px;border-radius:14px;
+    background:linear-gradient(135deg, rgba(70,230,255,.95), rgba(184,75,255,.85));
+    box-shadow:0 10px 30px rgba(70,230,255,.18);
+  }
+  h1{margin:0;font-size:18px;font-weight:900;}
+  .sub{margin-top:2px;font-size:12px;color:var(--muted);}
+
+  .pillRow{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;}
+  .pill{
+    padding:8px 10px;border-radius:999px;
+    background:rgba(255,255,255,.06);
+    border:1px solid var(--line);
+    font-size:12px;color:var(--muted);
+    display:flex;gap:8px;align-items:center;
+    backdrop-filter: blur(8px);
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.22);}
+  .dot.ok{background:var(--ok);}
+  .dot.lock{background:var(--warn);}
+
+  .kbd{
+    font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    padding:2px 8px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.06);
+    color:rgba(255,255,255,.92);
+  }
+
+  .panel{
+    border:1px solid var(--line2);
+    border-radius:var(--r2);
+    box-shadow:var(--shadow);
+    background: var(--panel2);
+    backdrop-filter: blur(10px);
+    overflow:hidden;
+  }
+
+  .screen{display:none;padding:20px;}
+  .screen.active{display:block;}
+
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line2);
+    border-radius:var(--r);
+    padding:16px;
+    backdrop-filter: blur(10px);
+  }
+
+  h2{margin:0 0 8px;font-size:26px;font-weight:950;}
+  p{margin:0 0 10px;color:var(--muted);line-height:1.55;font-size:14px;}
+
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center;}
+  button{
+    font-family:var(--font);
+    border:1px solid var(--line2);
+    background:rgba(255,255,255,.07);
+    color:var(--text);
+    padding:10px 12px;
+    border-radius:14px;
+    font-weight:800;
+    cursor:pointer;
+  }
+  button.primary{
+    background:linear-gradient(135deg, rgba(70,230,255,.92), rgba(184,75,255,.82));
+    border-color:rgba(255,255,255,.16);
+  }
+  button:disabled{opacity:.55;cursor:not-allowed;}
+
+  .toast{
+    margin-top:10px;padding:10px 12px;border-radius:14px;
+    border:1px solid var(--line2);
+    background:rgba(0,0,0,.22);
+    color:var(--muted);
+    display:none;
+    backdrop-filter: blur(8px);
+  }
+  .toast.show{display:block;}
+  .toast.ok{border-color:rgba(54,227,122,.35);color:rgba(220,255,235,.95);}
+  .toast.bad{border-color:rgba(255,94,122,.35);color:rgba(255,230,235,.95);}
+
+  /* שבר אנכי */
+  .fracStack{
+    display:inline-flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    line-height:1;
+    font-weight:950;
+  }
+  .fracStack .num, .fracStack .den{ font-size:18px; }
+  .fracStack .bar{
+    width:44px;height:6px;border-radius:999px;background: rgba(0,0,0,.55);margin:6px 0;
+  }
+  .fracStack.big .num, .fracStack.big .den{ font-size:22px; }
+  .fracStack.big .bar{ width:52px;height:7px; }
+  .fracStack.small .num, .fracStack.small .den{ font-size:14px; }
+  .fracStack.small .bar{ width:34px;height:5px;margin:5px 0; }
+
+  /* מסך מסלול */
+  .mapScene{
+    position:relative;
+    border-radius:22px;
+    overflow:hidden;
+    border:1px solid rgba(120,200,255,.28);
+    background: rgba(0,0,0,.22);
+    min-height: 520px;
+  }
+  .mapScene::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(180deg, rgba(7,11,20,.18), rgba(12,22,48,.55)),
+      url("./supermarket.png");
+    background-size: cover;
+    background-position:center;
+    filter: saturate(1.06) contrast(1.06);
+    transform: scale(1.02);
+  }
+  .mapScene::after{
+    content:"";
+    position:absolute; inset:0;
+    background:
+      radial-gradient(900px 420px at 70% 30%, rgba(70,230,255,.12), transparent 60%),
+      radial-gradient(900px 420px at 20% 70%, rgba(184,75,255,.12), transparent 60%);
+    pointer-events:none;
+  }
+
+  .mapHUD{
+    position:relative;
+    padding:14px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    z-index:2;
+  }
+  .mapHint{
+    font-size:12px;
+    color: rgba(233,245,255,.90);
+    background: rgba(0,0,0,.25);
+    border:1px solid rgba(255,255,255,.14);
+    border-radius: 999px;
+    padding:8px 10px;
+    backdrop-filter: blur(8px);
+  }
+
+  .hotDot{
+    position:absolute;
+    z-index:3;
+    width:54px;height:54px;
+    border-radius:50%;
+    border:1px solid rgba(120,200,255,.35);
+    background:
+      radial-gradient(circle at 35% 30%, rgba(255,255,255,.18), rgba(255,255,255,0) 55%),
+      radial-gradient(circle at 50% 60%, rgba(70,230,255,.25), rgba(70,230,255,0) 60%),
+      rgba(0,0,0,.24);
+    box-shadow:
+      0 18px 50px rgba(0,0,0,.45),
+      0 0 0 6px rgba(70,230,255,.08),
+      0 0 22px rgba(70,230,255,.22);
+    cursor:pointer;
+    display:grid;
+    place-items:center;
+    user-select:none;
+    backdrop-filter: blur(10px);
+  }
+  .hotDot.disabled{
+    opacity:.45;
+    cursor:not-allowed;
+    filter: grayscale(.45);
+    box-shadow:
+      0 18px 50px rgba(0,0,0,.45),
+      0 0 0 6px rgba(255,255,255,.04),
+      0 0 10px rgba(255,255,255,.10);
+  }
+  .hotDot.ok{
+    border-color: rgba(54,227,122,.45);
+    box-shadow:
+      0 18px 50px rgba(0,0,0,.45),
+      0 0 0 7px rgba(54,227,122,.10),
+      0 0 30px rgba(54,227,122,.28);
+  }
+  .dotIcon{font-size:20px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.55));}
+
+  /* נקודות על התמונה */
+  #dot1{ left: 26%; top: 52%; }
+  #dot2{ left: 76%; top: 78%; }
+  #dot3{ left: 60%; top: 58%; }
+
+  @media (max-width:920px){
+    .mapScene{min-height:620px;}
+    #dot1{ left: 18%; top: 20%; }
+    #dot2{ left: 18%; top: 50%; }
+    #dot3{ left: 18%; top: 80%; }
+  }
+
+  /* כרטיסיות מתחת לתמונה */
+  .actionGrid{
+    margin-top:14px;
+    display:grid;
+    grid-template-columns:repeat(3, minmax(0,1fr));
+    gap:12px;
+  }
+  @media (max-width:920px){
+    .actionGrid{grid-template-columns:1fr;}
+  }
+
+  .actionCard{
+    background: rgba(0,0,0,.20);
+    border:1px solid rgba(120,200,255,.22);
+    border-radius:18px;
+    padding:14px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 18px 55px rgba(0,0,0,.35);
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    min-height:120px;
+  }
+  .actionHead{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+  }
+  .chip{
+    display:inline-flex;gap:8px;align-items:center;
+    padding:6px 10px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.14);
+    background: rgba(255,255,255,.06);
+    font-size:12px;color:rgba(235,245,255,.90);
+  }
+  .chip.ok{border-color: rgba(54,227,122,.35); color: rgba(220,255,235,.95);}
+  .chip.lock{border-color: rgba(255,204,102,.35); color: rgba(255,240,215,.95);}
+
+  .actionTitle{font-weight:950;font-size:14px;}
+  .actionSub{font-size:12px;color: rgba(230,240,255,.78);line-height:1.35;}
+
+  /* ===== זיכרון: רספונסיבי + ללא חיתוך ===== */
+  .hud{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .badge{
+    padding:7px 10px;border-radius:999px;
+    background:rgba(255,255,255,.06);
+    border:1px solid var(--line2);
+    font-size:12px;color:var(--muted);
+    backdrop-filter: blur(8px);
+  }
+
+  .board{
+    display:grid;
+    grid-template-columns:repeat(7, minmax(0,1fr));
+    gap:12px;
+  }
+  @media (max-width: 1100px){
+    .board{ grid-template-columns:repeat(5, minmax(0,1fr)); }
+  }
+  @media (max-width: 900px){
+    .board{ grid-template-columns:repeat(4, minmax(0,1fr)); }
+  }
+  @media (max-width: 560px){
+    .board{ grid-template-columns:repeat(3, minmax(0,1fr)); }
+  }
+
+  .tile{
+    min-height:160px;
+    height:auto;
+    padding:10px;
+    border-radius:16px;
+    border:1px solid var(--line2);
+    background:rgba(255,255,255,.06);
+    display:grid;
+    place-items:center;
+    cursor:pointer;
+    position:relative;
+    overflow:visible;
+    user-select:none;
+    backdrop-filter: blur(10px);
+  }
+  @media (max-width: 900px){
+    .tile{ min-height:145px; padding:9px; }
+  }
+  @media (max-width: 560px){
+    .tile{ min-height:135px; padding:8px; }
+  }
+
+  .tile .back{
+    position:absolute;inset:0;display:grid;place-items:center;
+    color:rgba(255,255,255,.22);font-weight:950;letter-spacing:1px;
+  }
+  .tile .face{opacity:0;transform:scale(.98);transition:.12s ease;padding:8px;text-align:center;}
+  .tile.revealed .face, .tile.matched .face{opacity:1;transform:scale(1);}
+  .tile.revealed .back, .tile.matched .back{opacity:0;}
+  .tile.matched{border-color:rgba(54,227,122,.35);cursor:default;background:rgba(0,0,0,.20);}
+
+  .fracsvg{
+    width:82px;
+    height:82px;
+    display:block;
+    margin:0 auto 4px;
+  }
+  @media (max-width: 900px){
+    .fracsvg{ width:74px; height:74px; }
+  }
+  @media (max-width: 560px){
+    .fracsvg{ width:66px; height:66px; }
+  }
+
+  /* מיון */
+  .sortwrap{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;}
+  @media (max-width:920px){.sortwrap{grid-template-columns:1fr;}}
+  .products{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:10px;}
+  @media (max-width:520px){.products{grid-template-columns:1fr;}}
+  .product{
+    border-radius:16px;border:1px solid var(--line2);
+    background:rgba(255,255,255,.06);
+    padding:12px;cursor:grab;
+    display:flex;justify-content:space-between;gap:10px;user-select:none;
+    backdrop-filter: blur(10px);
+    align-items:center;
+  }
+  .product:active{cursor:grabbing;}
+  .tag{
+    font-size:12px;padding:6px 8px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.14);
+    background:rgba(0,0,0,.20);
+    color:var(--muted);
+  }
+
+  .bins{display:grid;gap:10px;}
+  .bin{
+    border-radius:18px;border:1px dashed rgba(120,200,255,.28);
+    background:rgba(0,0,0,.22);
+    min-height:112px;padding:12px;
+    display:flex;flex-direction:column;gap:8px;
+    backdrop-filter: blur(10px);
+  }
+  .bin.drop{border-color:rgba(70,230,255,.42);}
+  .bin .head{display:flex;justify-content:space-between;gap:10px;align-items:center;}
+  .bin .head .bname{font-weight:950;}
+  .bin .head .count{font-size:12px;color:var(--muted);}
+  .slot{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;}
+  .chipItem{
+    padding:8px 10px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.06);
+    font-size:12px;
+    display:flex;gap:10px;align-items:center;
+    backdrop-filter: blur(10px);
+  }
+  .chipItem .mini{color:var(--muted);font-weight:900;}
+
+  input{
+    padding:10px 12px;border-radius:14px;border:1px solid var(--line2);
+    background:rgba(255,255,255,.06);
+    color:var(--text);
+    font-weight:900;
+    outline:none;
+  }
+</style>
+</head>
+
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <div>
+        <h1>סופר-נובה מרקט 2096</h1>
+        <div class="sub">חדר בריחה דיגיטלי - הכרות עם שברים (ד'-ו')</div>
+      </div>
+    </div>
+
+    <div class="pillRow">
+      <div class="pill"><span id="dot1Top" class="dot lock"></span>מנעול 1: <span id="s1">נעול</span></div>
+      <div class="pill"><span id="dot2Top" class="dot lock"></span>מנעול 2: <span id="s2">נעול</span></div>
+      <div class="pill"><span id="dotBTop" class="dot lock"></span>בונוס: <span id="sB">נעול</span></div>
+      <div class="pill">קוד שנאסף: <span class="kbd" id="codeView">___</span></div>
+    </div>
+  </div>
+
+  <div class="panel">
+
+    <section class="screen active" id="screenIntro">
+      <div class="card">
+        <div style="font-weight:900;margin-bottom:6px;">סיפור מסגרת</div>
+        <h2>הסופרמרקט ננעל</h2>
+        <p>
+          מערכת האבטחה ננעלה. כדי לצאת צריך לפתוח שני מנעולים בעזרת שברים,
+          ואז לענות על שאלה קצרה כדי לקבל את הספרה השלישית.
+        </p>
+        <div class="btnrow">
+          <button class="primary" id="btnStart">התחילו</button>
+          <button id="btnReset">איפוס משחק</button>
+        </div>
+        <div class="toast" id="introToast"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="screenMap">
+      <div class="card">
+        <div style="font-weight:900;margin-bottom:6px;">מסלול בסופר</div>
+        <h2>בחרו משימה</h2>
+        <p>אפשר ללחוץ על נקודה בתמונה או על כרטיסייה מתחת.</p>
+
+        <div class="mapScene">
+          <div class="mapHUD">
+            <div class="mapHint">רמז: התחלה במדף השמאלי</div>
+            <div class="mapHint">קוד שנאסף: <span class="kbd" id="codeView2">___</span></div>
+          </div>
+
+          <div class="hotDot" id="dot1" role="button" tabindex="0" title="מנעול 1">
+            <span class="dotIcon">🧊</span>
+          </div>
+
+          <div class="hotDot disabled" id="dot2" role="button" tabindex="0" title="מנעול 2">
+            <span class="dotIcon">🧾</span>
+          </div>
+
+          <div class="hotDot disabled" id="dot3" role="button" tabindex="0" title="יציאה">
+            <span class="dotIcon">🚪</span>
+          </div>
+        </div>
+
+        <div class="actionGrid">
+          <div class="actionCard">
+            <div class="actionHead">
+              <div class="actionTitle">מנעול 1 - מדף חכם</div>
+              <div class="chip lock" id="chip1">נעול</div>
+            </div>
+            <div class="actionSub">משחק זיכרון: התאמת ציור לשבר (7 זוגות)</div>
+            <div class="btnrow">
+              <button id="btnOpen1" class="primary">פתח</button>
+            </div>
+          </div>
+
+          <div class="actionCard">
+            <div class="actionHead">
+              <div class="actionTitle">מנעול 2 - עמדת תשלום</div>
+              <div class="chip lock" id="chip2">נעול</div>
+            </div>
+            <div class="actionSub">משחק מיון מוצרים לפי: קטן מ-1, שווה ל-1, גדול מ-1</div>
+            <div class="btnrow">
+              <button id="btnOpen2" class="primary" disabled>פתח</button>
+            </div>
+          </div>
+
+          <div class="actionCard">
+            <div class="actionHead">
+              <div class="actionTitle">שער יציאה</div>
+              <div class="chip lock" id="chip3">נעול</div>
+            </div>
+            <div class="actionSub">שאלה מילולית + הזנת קוד יציאה</div>
+            <div class="btnrow">
+              <button id="btnOpen3" class="primary" disabled>פתח</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="toast" id="mapToast"></div>
+        <div class="btnrow" style="margin-top:12px;">
+          <button id="backIntro">חזרה לסיפור</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screenMemory">
+      <div class="card">
+        <div style="font-weight:900;margin-bottom:6px;">מנעול 1</div>
+        <h2>משחק זיכרון (7 זוגות)</h2>
+
+        <div class="hud">
+          <div class="badge">זוגות: <b id="pairsFound">0</b> מתוך <b>7</b></div>
+          <div class="badge">נסיונות: <b id="tries">0</b></div>
+          <div class="badge">התאימו ציור לשבר כתוב</div>
+        </div>
+
+        <div class="board" id="memoryBoard"></div>
+
+        <div class="btnrow">
+          <button id="memShuffle">ערבוב מחדש</button>
+          <button id="memBack">חזרה למסלול</button>
+        </div>
+
+        <div class="toast" id="memToast"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="screenSort">
+      <div class="card">
+        <div style="font-weight:900;margin-bottom:6px;">מנעול 2</div>
+        <h2>משחק מיון בסופר</h2>
+        <p>גררו כל מוצר לסל המתאים ואז לחצו בדיקה.</p>
+
+        <div class="sortwrap">
+          <div class="card" style="background:rgba(0,0,0,.22);">
+            <div style="font-weight:900;margin-bottom:8px;">מוצרים</div>
+            <div class="products" id="products"></div>
+            <div class="btnrow">
+              <button id="sortShuffle">ערבוב</button>
+              <button id="sortBack">חזרה למסלול</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="bins">
+              <div class="bin" data-bin="lt1">
+                <div class="head">
+                  <div class="bname">קטן מ-1</div>
+                  <div class="count">נכנסו: <span id="c_lt1">0</span></div>
+                </div>
+                <div class="slot" id="slot_lt1"></div>
+              </div>
+
+              <div class="bin" data-bin="eq1">
+                <div class="head">
+                  <div class="bname">שווה ל-1</div>
+                  <div class="count">נכנסו: <span id="c_eq1">0</span></div>
+                </div>
+                <div class="slot" id="slot_eq1"></div>
+              </div>
+
+              <div class="bin" data-bin="gt1">
+                <div class="head">
+                  <div class="bname">גדול מ-1</div>
+                  <div class="count">נכנסו: <span id="c_gt1">0</span></div>
+                </div>
+                <div class="slot" id="slot_gt1"></div>
+              </div>
+            </div>
+
+            <div class="btnrow" style="margin-top:10px;">
+              <button class="primary" id="sortCheck">בדיקת מיון</button>
+              <button id="sortClear">ניקוי סלים</button>
+            </div>
+
+            <div class="toast" id="sortToast"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screenExit">
+      <div class="card">
+        <div style="font-weight:900;margin-bottom:6px;">שער יציאה</div>
+        <h2>בונוס מתכון לספרה 3</h2>
+        <p>
+          במתכון צריך <b>3/4</b> כוס חלב לפנקייק אחד. הכנתם <b>2</b> פנקייקים.
+          כמה כוסות חלב צריך בסך הכל?
+        </p>
+
+        <div class="btnrow">
+          <button data-food="6/4">6/4</button>
+          <button data-food="3/2">3/2</button>
+          <button data-food="5/4">5/4</button>
+        </div>
+
+        <div class="btnrow">
+          <input id="foodText" placeholder='אפשר לכתוב: 1 1/2 או אחד וחצי' />
+          <button id="foodCheck">בדוק תשובה כתובה</button>
+        </div>
+
+        <div class="toast" id="bonusToast"></div>
+
+        <div class="card" style="background:rgba(0,0,0,.22);margin-top:12px;">
+          <div style="font-weight:900;margin-bottom:8px;">הזנת קוד יציאה</div>
+          <div class="btnrow">
+            <input id="codeInput" inputmode="numeric" maxlength="3" placeholder="___" style="min-width:140px;" />
+            <button class="primary" id="codeSubmit">פתח שער</button>
+            <button id="exitBack">חזרה למסלול</button>
+          </div>
+          <div class="toast" id="exitToast"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+  const LOCK1_DIGIT = "7";
+  const LOCK2_DIGIT = "3";
+  const LOCK3_DIGIT = "9";
+  const EXIT_CODE = LOCK1_DIGIT + LOCK2_DIGIT + LOCK3_DIGIT;
+
+  const MEMORY_PAIRS = [
+    { frac: "1/2", type:"pie" },
+    { frac: "2/3", type:"pie" },
+    { frac: "3/4", type:"bar" },
+    { frac: "2/5", type:"pie" },
+    { frac: "5/4", type:"bar" },
+    { frac: "7/6", type:"pie" },
+    { frac: "9/8", type:"bar" },
+  ];
+
+  const SORT_PRODUCTS = [
+    { name:"יוגורט", frac:"1/2", cls:"lt1" },
+    { name:"שוקולד", frac:"3/4", cls:"lt1" },
+    { name:"לחמניה", frac:"5/6", cls:"lt1" },
+    { name:"תפוח", frac:"2/3", cls:"lt1" },
+
+    { name:"בקבוק מים", frac:"1/1", cls:"eq1" },
+    { name:"קופסת דגנים", frac:"2/2", cls:"eq1" },
+    { name:"שקית אורז", frac:"3/3", cls:"eq1" },
+    { name:"קרטון חלב", frac:"4/4", cls:"eq1" },
+
+    { name:"מגש פירות", frac:"5/4", cls:"gt1" },
+    { name:"פיצה", frac:"7/6", cls:"gt1" },
+    { name:"פסטה", frac:"9/8", cls:"gt1" },
+    { name:"עוגה", frac:"6/5", cls:"gt1" },
+  ];
+
+  const $ = (id) => document.getElementById(id);
+
+  function showScreen(id){
+    ["screenIntro","screenMap","screenMemory","screenSort","screenExit"].forEach(sid=>{
+      $(sid).classList.toggle("active", sid === id);
+    });
+  }
+
+  function toast(id, msg, kind){
+    const el = $(id);
+    el.textContent = msg;
+    el.className = "toast show" + (kind ? " " + kind : "");
+  }
+  function clearToast(id){
+    const el = $(id);
+    el.className = "toast";
+    el.textContent = "";
+  }
+
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  }
+
+  function parseFrac(fr){
+    const [n,d] = fr.split("/").map(Number);
+    return { n, d, val: n/d };
+  }
+
+  function fracStackHTML(fr, size){
+    const [n,d] = fr.split("/");
+    const cls = size === "small" ? "small" : "big";
+    return `
+      <span class="fracStack ${cls}" aria-label="${n} חלקי ${d}">
+        <span class="num">${n}</span>
+        <span class="bar"></span>
+        <span class="den">${d}</span>
+      </span>
+    `;
+  }
+
+  const state = {
+    lock1:false, lock2:false, bonus:false,
+    code: ["_","_","_"],
+    mem: { tiles:[], first:null, second:null, busy:false, tries:0, found:0 },
+    sort: { pool:[], bins:{ lt1:[], eq1:[], gt1:[] } }
+  };
+
+  function updateUI(){
+    $("s1").textContent = state.lock1 ? "פתוח" : "נעול";
+    $("s2").textContent = state.lock2 ? "פתוח" : "נעול";
+    $("sB").textContent = state.bonus ? "פתוח" : "נעול";
+
+    $("dot1Top").className = "dot " + (state.lock1 ? "ok" : "lock");
+    $("dot2Top").className = "dot " + (state.lock2 ? "ok" : "lock");
+    $("dotBTop").className = "dot " + (state.bonus ? "ok" : "lock");
+
+    $("codeView").textContent = state.code.join("");
+    $("codeView2").textContent = state.code.join("");
+
+    $("dot1").classList.toggle("ok", state.lock1);
+
+    const en2 = state.lock1;
+    $("dot2").classList.toggle("disabled", !en2);
+    $("dot2").classList.toggle("ok", state.lock2);
+
+    const en3 = state.lock1 && state.lock2;
+    $("dot3").classList.toggle("disabled", !en3);
+    $("dot3").classList.toggle("ok", state.bonus);
+
+    $("chip1").textContent = state.lock1 ? "פתוח" : "נעול";
+    $("chip1").className = "chip " + (state.lock1 ? "ok" : "lock");
+
+    $("chip2").textContent = state.lock2 ? "פתוח" : (en2 ? "מוכן" : "נעול");
+    $("chip2").className = "chip " + (state.lock2 ? "ok" : (en2 ? "ok" : "lock"));
+
+    $("chip3").textContent = state.bonus ? "מוכן" : (en3 ? "מוכן" : "נעול");
+    $("chip3").className = "chip " + (en3 ? "ok" : "lock");
+
+    $("btnOpen2").disabled = !en2;
+    $("btnOpen3").disabled = !en3;
+
+    $("dot2").setAttribute("aria-disabled", String(!en2));
+    $("dot3").setAttribute("aria-disabled", String(!en3));
+  }
+
+  function resetAll(){
+    state.lock1=false; state.lock2=false; state.bonus=false;
+    state.code=["_","_","_"];
+    ["introToast","mapToast","memToast","sortToast","bonusToast","exitToast"].forEach(clearToast);
+    updateUI();
+    showScreen("screenIntro");
+  }
+
+  function oneUnitSVG(fillN, denom, type){
+    if(type === "pie"){
+      const size=70, r=28, cx=35, cy=35;
+      let slices = "";
+      for(let i=0;i<denom;i++){
+        const a0 = (i/denom)*Math.PI*2 - Math.PI/2;
+        const a1 = ((i+1)/denom)*Math.PI*2 - Math.PI/2;
+        const x0 = cx + r*Math.cos(a0);
+        const y0 = cy + r*Math.sin(a0);
+        const x1 = cx + r*Math.cos(a1);
+        const y1 = cy + r*Math.sin(a1);
+        const large = (a1-a0) > Math.PI ? 1 : 0;
+        const fill = (i < fillN) ? "rgba(70,230,255,.85)" : "rgba(255,255,255,.10)";
+        slices += `<path d="M ${cx} ${cy} L ${x0} ${y0} A ${r} ${r} 0 ${large} 1 ${x1} ${y1} Z"
+          fill="${fill}" stroke="rgba(255,255,255,.18)" stroke-width="1"></path>`;
+      }
+      return `
+        <svg class="fracsvg" viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="${cx}" cy="${cy}" r="${r+2}" fill="rgba(0,0,0,.18)" stroke="rgba(120,200,255,.18)" stroke-width="1"></circle>
+          ${slices}
+        </svg>`;
+    } else {
+      const w=62,h=38,x=4,y=16, partW = w/denom;
+      let rects = "";
+      for(let i=0;i<denom;i++){
+        const fill = (i < fillN) ? "rgba(184,75,255,.80)" : "rgba(255,255,255,.10)";
+        rects += `<rect x="${x+i*partW}" y="${y}" width="${partW}" height="${h}" fill="${fill}"
+          stroke="rgba(255,255,255,.18)" stroke-width="1"></rect>`;
+      }
+      return `
+        <svg class="fracsvg" viewBox="0 0 70 70" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="15" width="64" height="40" rx="8" fill="rgba(0,0,0,.18)" stroke="rgba(120,200,255,.18)" stroke-width="1"></rect>
+          ${rects}
+        </svg>`;
+    }
+  }
+
+  function fracVisual(frac, type){
+    const {n,d} = parseFrac(frac);
+    if(n <= d) return oneUnitSVG(n,d,type);
+
+    const rem = n % d;
+    const units = [];
+    units.push(oneUnitSVG(d,d,type));
+    if(rem > 0) units.push(oneUnitSVG(rem,d,type));
+    return `<div style="display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;">${units.join("")}</div>`;
+  }
+
+  function buildMemory(){
+    clearToast("memToast");
+    state.mem = { tiles:[], first:null, second:null, busy:false, tries:0, found:0 };
+
+    const tiles = [];
+    MEMORY_PAIRS.forEach((p)=>{
+      tiles.push({ kind:"visual", key:p.frac, frac:p.frac, type:p.type });
+      tiles.push({ kind:"text", key:p.frac, frac:p.frac, type:p.type });
+    });
+
+    state.mem.tiles = shuffle(tiles);
+    $("memoryBoard").innerHTML = "";
+
+    state.mem.tiles.forEach((t, i)=>{
+      const div = document.createElement("div");
+      div.className = "tile";
+      div.dataset.index = String(i);
+
+      const faceHtml = (t.kind === "visual")
+        ? `${fracVisual(t.frac, t.type)}<div style="font-size:12px;color:var(--muted);">חזותי</div>`
+        : `${fracStackHTML(t.frac, "big")}<div style="font-size:12px;color:var(--muted);margin-top:6px;">מספרי</div>`;
+
+      div.innerHTML = `
+        <div class="back">NOVA</div>
+        <div class="face">${faceHtml}</div>
+      `;
+
+      div.addEventListener("click", onMemoryClick);
+      $("memoryBoard").appendChild(div);
+    });
+
+    $("pairsFound").textContent = "0";
+    $("tries").textContent = "0";
+  }
+
+  function onMemoryClick(e){
+    const tileEl = e.currentTarget;
+    const idx = Number(tileEl.dataset.index);
+    const t = state.mem.tiles[idx];
+
+    if(state.mem.busy) return;
+    if(tileEl.classList.contains("revealed") || tileEl.classList.contains("matched")) return;
+
+    tileEl.classList.add("revealed");
+
+    if(state.mem.first === null){
+      state.mem.first = { idx, key:t.key };
+      return;
+    }
+    state.mem.second = { idx, key:t.key };
+    state.mem.busy = true;
+
+    state.mem.tries += 1;
+    $("tries").textContent = String(state.mem.tries);
+
+    const a = state.mem.first, b = state.mem.second;
+    const aEl = document.querySelector(`.tile[data-index="${a.idx}"]`);
+    const bEl = document.querySelector(`.tile[data-index="${b.idx}"]`);
+    const match = a.key === b.key;
+
+    setTimeout(()=>{
+      if(match){
+        aEl.classList.add("matched");
+        bEl.classList.add("matched");
+        state.mem.found += 1;
+        $("pairsFound").textContent = String(state.mem.found);
+        toast("memToast", "יפה! זוג נכון.", "ok");
+
+        if(state.mem.found === 7){
+          state.lock1 = true;
+          state.code[0] = LOCK1_DIGIT;
+          updateUI();
+          toast("memToast", `סיימתם! הספרה הראשונה לקוד היא ${LOCK1_DIGIT}`, "ok");
+        }
+      } else {
+        aEl.classList.remove("revealed");
+        bEl.classList.remove("revealed");
+        toast("memToast", "לא התאמה. נסו שוב.", "bad");
+      }
+
+      state.mem.first = null;
+      state.mem.second = null;
+      state.mem.busy = false;
+    }, 520);
+  }
+
+  function buildSort(){
+    clearToast("sortToast");
+    state.sort.pool = shuffle(SORT_PRODUCTS).map((p,i)=>({...p, id:"p"+i}));
+    state.sort.bins = { lt1:[], eq1:[], gt1:[] };
+
+    renderProducts();
+    renderBins();
+    wireBins();
+  }
+
+  function renderProducts(){
+    const el = $("products");
+    el.innerHTML = "";
+    state.sort.pool.forEach(p=>{
+      const div = document.createElement("div");
+      div.className = "product";
+      div.id = p.id;
+      div.draggable = true;
+
+      div.dataset.cls = p.cls;
+      div.dataset.name = p.name;
+      div.dataset.frac = p.frac;
+
+      div.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:2px;">
+          <div style="font-weight:950;">${p.name}</div>
+          <div style="font-size:12px;color:var(--muted);">מוצר סופר-נובה</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <span class="tag">שבר</span>
+          ${fracStackHTML(p.frac, "big")}
+        </div>
+      `;
+
+      div.addEventListener("dragstart", (ev)=> ev.dataTransfer.setData("text/plain", p.id));
+      el.appendChild(div);
+    });
+  }
+
+  function renderBins(){
+    ["lt1","eq1","gt1"].forEach(k=>{
+      $("slot_"+k).innerHTML = "";
+      state.sort.bins[k].forEach(p=>{
+        const chip = document.createElement("div");
+        chip.className = "chipItem";
+        chip.innerHTML = `<span class="mini">${p.name}</span>${fracStackHTML(p.frac, "small")}`;
+        $("slot_"+k).appendChild(chip);
+      });
+      $("c_"+k).textContent = String(state.sort.bins[k].length);
+    });
+  }
+
+  function wireBins(){
+    document.querySelectorAll(".bin").forEach(bin=>{
+      bin.addEventListener("dragover", (ev)=>{ ev.preventDefault(); bin.classList.add("drop"); });
+      bin.addEventListener("dragleave", ()=> bin.classList.remove("drop"));
+      bin.addEventListener("drop", (ev)=>{
+        ev.preventDefault();
+        bin.classList.remove("drop");
+
+        const id = ev.dataTransfer.getData("text/plain");
+        const src = document.getElementById(id);
+        if(!src) return;
+
+        const binKey = bin.dataset.bin;
+        const item = {
+          id,
+          name: src.dataset.name,
+          frac: src.dataset.frac,
+          cls: src.dataset.cls
+        };
+
+        state.sort.pool = state.sort.pool.filter(p=>p.id !== id);
+        ["lt1","eq1","gt1"].forEach(k=> state.sort.bins[k] = state.sort.bins[k].filter(p=>p.id !== id));
+        state.sort.bins[binKey].push(item);
+
+        src.remove();
+        renderBins();
+      });
+    });
+  }
+
+  function clearBins(){
+    const back = [...state.sort.bins.lt1, ...state.sort.bins.eq1, ...state.sort.bins.gt1];
+    state.sort.bins = { lt1:[], eq1:[], gt1:[] };
+    state.sort.pool = shuffle([...state.sort.pool, ...back].map((p,i)=>({...p, id:p.id || ("p"+i)})));
+    renderProducts();
+    renderBins();
+    wireBins();
+  }
+
+  function checkSort(){
+    const total = SORT_PRODUCTS.length;
+    const placed = state.sort.bins.lt1.length + state.sort.bins.eq1.length + state.sort.bins.gt1.length;
+
+    if(placed !== total){
+      toast("sortToast", "עוד לא מיינתם את כל המוצרים. גררו את כולם ואז בדיקה.", "bad");
+      return;
+    }
+
+    const okLt = state.sort.bins.lt1.every(p=>p.cls==="lt1");
+    const okEq = state.sort.bins.eq1.every(p=>p.cls==="eq1");
+    const okGt = state.sort.bins.gt1.every(p=>p.cls==="gt1");
+
+    if(okLt && okEq && okGt){
+      state.lock2 = true;
+      state.code[1] = LOCK2_DIGIT;
+      updateUI();
+      toast("sortToast", `מיון מושלם! הספרה השנייה לקוד היא ${LOCK2_DIGIT}`, "ok");
+    } else {
+      toast("sortToast", "יש טעויות במיון. לחצו ניקוי סלים ונסו שוב.", "bad");
+    }
+  }
+
+  function normalizeText(s){
+    return (s||"")
+      .toLowerCase()
+      .replace(/\s+/g," ")
+      .replace(/[״"'.,!?:;()]/g,"")
+      .trim();
+  }
+
+  function bonusUnlock(){
+    if(state.bonus) return;
+    state.bonus = true;
+    state.code[2] = LOCK3_DIGIT;
+    updateUI();
+    toast("bonusToast", `נכון! הספרה השלישית לקוד היא ${LOCK3_DIGIT}`, "ok");
+  }
+
+  function checkFoodChoice(val){
+    if(val === "6/4" || val === "3/2"){
+      bonusUnlock();
+    } else {
+      toast("bonusToast", "לא נכון. חשבו: 3/4 ועוד 3/4 זה כמה רבעים?", "bad");
+    }
+  }
+
+  function checkFoodText(){
+    const v = normalizeText($("foodText").value);
+
+    const accepted = new Set([
+      "6/4",
+      "3/2",
+      "1 1/2",
+      "1.5",
+      "1,5",
+      "אחד וחצי",
+      "אחת וחצי",
+      "כוס וחצי",
+      "1 וחצי",
+      "1 וחצי כוס",
+      "1 וחצי כוסות",
+    ]);
+
+    if(accepted.has(v)){
+      bonusUnlock();
+    } else {
+      toast("bonusToast", "עדיין לא. אפשר: 6/4 או 3/2 או 1 1/2 או אחד וחצי.", "bad");
+    }
+  }
+
+  function submitCode(){
+    clearToast("exitToast");
+    if(!state.bonus){
+      toast("exitToast", "קודם פתרו את שאלה הבונוס כדי לקבל ספרה 3.", "bad");
+      return;
+    }
+    const v = $("codeInput").value.trim();
+    if(v === EXIT_CODE){
+      toast("exitToast", "ניצחתם! הדלת נפתחה!", "ok");
+    } else {
+      toast("exitToast", "קוד שגוי. בדקו את שלוש הספרות שקיבלתם.", "bad");
+    }
+  }
+
+  function openLock1(){
+    clearToast("mapToast");
+    buildMemory();
+    showScreen("screenMemory");
+  }
+  function openLock2(){
+    clearToast("mapToast");
+    if(!state.lock1){
+      toast("mapToast", "קודם פתחו את מנעול 1.", "bad");
+      return;
+    }
+    buildSort();
+    showScreen("screenSort");
+  }
+  function openExit(){
+    clearToast("mapToast");
+    if(!(state.lock1 && state.lock2)){
+      toast("mapToast", "קודם פתחו את שני המנעולים.", "bad");
+      return;
+    }
+    $("foodText").value = "";
+    $("codeInput").value = "";
+    clearToast("bonusToast");
+    clearToast("exitToast");
+    showScreen("screenExit");
+  }
+
+  $("btnStart").addEventListener("click", ()=>{
+    clearToast("introToast");
+    showScreen("screenMap");
+    updateUI();
+  });
+  $("btnReset").addEventListener("click", resetAll);
+  $("backIntro").addEventListener("click", ()=> showScreen("screenIntro"));
+
+  $("dot1").addEventListener("click", openLock1);
+  $("dot2").addEventListener("click", openLock2);
+  $("dot3").addEventListener("click", openExit);
+
+  $("btnOpen1").addEventListener("click", openLock1);
+  $("btnOpen2").addEventListener("click", openLock2);
+  $("btnOpen3").addEventListener("click", openExit);
+
+  $("memShuffle").addEventListener("click", buildMemory);
+  $("memBack").addEventListener("click", ()=>{ showScreen("screenMap"); updateUI(); });
+
+  $("sortShuffle").addEventListener("click", buildSort);
+  $("sortBack").addEventListener("click", ()=>{ showScreen("screenMap"); updateUI(); });
+  $("sortClear").addEventListener("click", ()=>{ clearToast("sortToast"); clearBins(); });
+  $("sortCheck").addEventListener("click", checkSort);
+
+  document.querySelectorAll("[data-food]").forEach(btn=>{
+    btn.addEventListener("click", ()=> checkFoodChoice(btn.getAttribute("data-food")));
+  });
+  $("foodCheck").addEventListener("click", checkFoodText);
+  $("codeSubmit").addEventListener("click", submitCode);
+  $("exitBack").addEventListener("click", ()=>{ showScreen("screenMap"); updateUI(); });
+
+  updateUI();
+</script>
+</body>
+</html>
